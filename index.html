@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI Learning Personality Assessment</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#ffb6c1,#ffffff,#000000);
+min-height:100vh;
+padding:20px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:rgba(255,255,255,0.95);
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+h1{
+text-align:center;
+color:#ff1493;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+margin-bottom:20px;
+font-weight:bold;
+}
+
+.section-title{
+background:#ff1493;
+color:white;
+padding:10px;
+border-radius:10px;
+margin-top:25px;
+margin-bottom:15px;
+}
+
+.question{
+background:#fff0f5;
+padding:15px;
+margin-bottom:10px;
+border-radius:10px;
+border-left:5px solid #ff1493;
+}
+
+.question p{
+font-weight:bold;
+margin-bottom:10px;
+}
+
+.options{
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+}
+
+label{
+cursor:pointer;
+}
+
+button{
+display:block;
+margin:30px auto;
+padding:15px 40px;
+background:#000;
+color:white;
+border:none;
+border-radius:10px;
+font-size:18px;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+background:#ff1493;
+}
+
+#result{
+display:none;
+margin-top:30px;
+padding:20px;
+background:#fff0f5;
+border-radius:15px;
+text-align:center;
+}
+
+#mbtiType{
+font-size:40px;
+color:#ff1493;
+font-weight:bold;
+}
+
+.description{
+font-size:18px;
+margin-top:10px;
+line-height:1.6;
+}
+
+.scale{
+text-align:center;
+margin-bottom:20px;
+font-weight:bold;
+}
+
+footer{
+text-align:center;
+margin-top:20px;
+font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>MBTI Learning Personality Assessment</h1>
+<p class="subtitle">For Students of Badas National High School</p>
+
+<div class="scale">
+5 = Strongly Agree |
+4 = Agree |
+3 = Neutral |
+2 = Disagree |
+1 = Strongly Disagree
+</div>
+
+<form id="mbtiForm"></form>
+
+<button onclick="calculateMBTI()">Submit Assessment</button>
+
+<div id="result">
+<h2>Your MBTI Learning Personality Type</h2>
+<div id="mbtiType"></div>
+<div class="description" id="mbtiDescription"></div>
+</div>
+
+<footer>
+Created for Badas National High School Students
+</footer>
+
+</div>
+
+<script>
+
+const questions = [
+["I enjoy participating in class discussions.","E"],
+["I learn best when working with classmates.","E"],
+["I feel energized when interacting with many people.","E"],
+["I prefer studying alone rather than in groups.","I"],
+["I spend time reflecting on lessons before sharing ideas.","I"],
+
+["I prefer learning facts and practical information.","S"],
+["I focus on details when studying.","S"],
+["I enjoy finding patterns and connections between ideas.","N"],
+["I like imagining possibilities beyond what is taught.","N"],
+["Real-life examples help me understand lessons better.","S"],
+
+["I make decisions based on logic and evidence.","T"],
+["I value fairness and consistency in school rules.","T"],
+["I consider how my decisions affect others.","F"],
+["I prioritize harmony when working in groups.","F"],
+["I analyze problems objectively before acting.","T"],
+
+["I like having a study schedule and following it.","J"],
+["I complete assignments before deadlines.","J"],
+["I prefer flexibility when doing school tasks.","P"],
+["I adapt easily when plans change.","P"],
+["I enjoy organizing my notes and learning materials.","J"]
+];
+
+const form = document.getElementById("mbtiForm");
+
+let sections = {
+0:"Section A: Extraversion (E) vs Introversion (I)",
+5:"Section B: Sensing (S) vs Intuition (N)",
+10:"Section C: Thinking (T) vs Feeling (F)",
+15:"Section D: Judging (J) vs Perceiving (P)"
+};
+
+questions.forEach((q,index)=>{
+
+if(sections[index]){
+let title=document.createElement("div");
+title.className="section-title";
+title.innerHTML=sections[index];
+form.appendChild(title);
+}
+
+let div=document.createElement("div");
+div.className="question";
+
+let html=`<p>${index+1}. ${q[0]}</p><div class="options">`;
+
+for(let i=5;i>=1;i--){
+html+=`
+<label>
+<input type="radio" name="q${index}" value="${i}" required>
+${i}
+</label>`;
+}
+
+html+="</div>";
+div.innerHTML=html;
+form.appendChild(div);
+
+});
+
+const descriptions = {
+ISTJ:"Organized, responsible, and prefers clear instructions.",
+ISFJ:"Supportive, hardworking, and learns best through practical activities.",
+INFJ:"Reflective, creative, and seeks meaning in learning.",
+INTJ:"Strategic thinker who enjoys solving complex problems independently.",
+ISTP:"Hands-on learner who enjoys experimentation and practical tasks.",
+ISFP:"Creative and flexible learner who prefers experiential learning.",
+INFP:"Imaginative and values personal growth and meaningful learning.",
+INTP:"Curious, analytical, and enjoys exploring theories and concepts.",
+ESTP:"Energetic learner who enjoys action-oriented and interactive activities.",
+ESFP:"Social, enthusiastic, and learns well through participation.",
+ENFP:"Innovative, curious, and motivated by creativity and new ideas.",
+ENTP:"Inventive thinker who enjoys debate, problem-solving, and challenges.",
+ESTJ:"Practical, organized, and excels in structured learning environments.",
+ESFJ:"Cooperative, responsible, and enjoys collaborative learning.",
+ENFJ:"Inspiring leader who values teamwork and helping others learn.",
+ENTJ:"Goal-oriented, confident, and enjoys leadership and strategic planning."
+};
+
+function calculateMBTI(){
+
+const formData = new FormData(document.getElementById("mbtiForm"));
+
+let score = {
+E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0
+};
+
+questions.forEach((q,index)=>{
+let value = Number(formData.get("q"+index));
+score[q[1]] += value;
+});
+
+let mbti="";
+
+mbti += score.E >= score.I ? "E":"I";
+mbti += score.S >= score.N ? "S":"N";
+mbti += score.T >= score.F ? "T":"F";
+mbti += score.J >= score.P ? "J":"P";
+
+document.getElementById("result").style.display="block";
+document.getElementById("mbtiType").innerHTML=mbti;
+document.getElementById("mbtiDescription").innerHTML=descriptions[mbti];
+
+let speech = new SpeechSynthesisUtterance(
+"Your MBTI Learning Personality Type is " +
+mbti +
+". " +
+descriptions[mbti]
+);
+
+speech.rate = 1;
+speech.pitch = 1;
+speech.volume = 1;
+
+window.speechSynthesis.speak(speech);
+
+document.getElementById("result").scrollIntoView({
+behavior:"smooth"
+});
+
+}
+</script>
+
+</body>
+</html>
